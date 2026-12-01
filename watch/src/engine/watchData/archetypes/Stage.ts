@@ -289,7 +289,8 @@ export class Stage extends Archetype {
       const mission = i === 0 ? data.mission1 : i === 1 ? data.mission2 : data.mission3;
       const start = i === 0 ? data.start1 : i === 1 ? data.start2 : data.start3;
       const end = i === 0 ? data.end1 : i === 1 ? data.end2 : data.end3;
-      if (!gekisouHudVisible(now, mission, start, end)) continue;
+      const sinceEnd = now - end;
+      if (!gekisouHudVisible(now, mission, start, end, sinceEnd)) continue;
       const demo = this.gekisouDemo.get(i);
       const gauge = replay.isReplay && mission === 2 ? this.soloStream(soloModeReplay.luckGauge - i) : -1;
       const rush = replay.isReplay ? Math.max(0, Math.floor(gauge / 256)) : demo.luck.rushCombo;
@@ -299,7 +300,7 @@ export class Stage extends Archetype {
       drawGekisouHud(skin.sprites, {
         mission,
         sinceStart: now - start,
-        sinceEnd: now - end,
+        sinceEnd,
         value:
           mission !== 2 && replay.isReplay
             ? this.soloStream(soloModeReplay.mission - i * 2 + (mission === 3 ? 1 : 0))

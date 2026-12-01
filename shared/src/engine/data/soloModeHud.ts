@@ -13,7 +13,7 @@ const originY = -horizonY / (judgmentY - horizonY);
 const gekisouFadeMs = 500;
 export const gekisouSettleMs = gekisouLateInputMs + gekisouFadeMs;
 
-export function gekisouHudVisible(now: number, mission: number, start: number, end: number, sinceEnd = now - end) {
+export function gekisouHudVisible(now: number, mission: number, start: number, end: number, sinceEnd: number) {
   return mission > 0 && mission <= GEKISOU_COUNTDOWN_ROM.missionCount && end > start && now >= start - GEKISOU_COUNTDOWN_ROM.leadMs && sinceEnd < gekisouSettleMs;
 }
 
