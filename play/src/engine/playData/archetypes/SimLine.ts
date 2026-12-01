@@ -33,7 +33,7 @@ export class SimLine extends Archetype {
 
     this.visualTime.copyFrom(Range.l.mul(note.duration).add(timeScaleChanges.at(this.targetTime).scaledTime));
 
-    this.spawnTime = this.customScroll ? Math.min(this.aImport.scrollSpawn, this.bImport.scrollSpawn) : this.visualTime.min;
+    this.spawnTime = this.customScroll ? Math.min(this.aImport.scrollSpawn, this.bImport.scrollSpawn) / options.speed : this.visualTime.min;
   }
 
   spawnOrder(): number {
@@ -59,7 +59,7 @@ export class SimLine extends Archetype {
 
   updateParallel() {
     if (this.customScroll) {
-      if (time.now > Math.max(this.aImport.originalTimeMs, this.bImport.originalTimeMs) / 1000 || this.aInfo.state === EntityState.Despawned || this.bInfo.state === EntityState.Despawned) this.despawn = true;
+      if (time.now * options.speed > Math.max(this.aImport.originalTimeMs, this.bImport.originalTimeMs) / 1000 || this.aInfo.state === EntityState.Despawned || this.bInfo.state === EntityState.Despawned) this.despawn = true;
       if (!this.despawn) this.renderScroll();
       return;
     }

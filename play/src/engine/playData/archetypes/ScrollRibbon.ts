@@ -33,16 +33,17 @@ export class ScrollRibbon extends Archetype {
     this.maximumDepth = this.viewDuration * (options.laneCover > 0 ? note.coverDuration / note.duration : 1.1);
   }
   updateParallel() {
-    if (time.now >= this.import.bTime) return;
+    const now = time.now * options.speed;
+    if (now >= this.import.bTime) return;
     const duration = this.viewDuration;
     const currentA = Math.lerp(currentScrollTime(this.import.aClockL), currentScrollTime(this.import.aClockR), this.import.aRatio);
     const currentB = Math.lerp(currentScrollTime(this.import.bClockL), currentScrollTime(this.import.bClockR), this.import.bRatio);
     let a = this.import.aValue - currentA, b = this.import.bValue - currentB;
     let lA = this.import.aLeft, rA = this.import.aRight, lB = this.import.bLeft, rB = this.import.bRight;
     let realA = this.import.aTime, realB = this.import.bTime;
-    if (time.now > realA) {
-      const progress = Math.unlerpClamped(realA, realB, time.now);
-      lA = Math.lerp(lA, lB, progress); rA = Math.lerp(rA, rB, progress); a = 0; realA = time.now;
+    if (now > realA) {
+      const progress = Math.unlerpClamped(realA, realB, now);
+      lA = Math.lerp(lA, lB, progress); rA = Math.lerp(rA, rB, progress); a = 0; realA = now;
     }
     const minimum = this.minimumDepth, maximum = this.maximumDepth;
     if (a === b || Math.max(a, b) < minimum || Math.min(a, b) > maximum) return;
@@ -64,18 +65,18 @@ export class ScrollRibbon extends Archetype {
     let id = getNativeSlideSpriteId(skin.sprites.lineNormal0.id, progress, this.visual);
     if (this.import.guide) {
       id = this.import.critical ? skin.sprites.criticalSlideConnectorNormal.id : skin.sprites.normalSlideConnectorNormal.id;
-      const t = Math.clamp((time.now - this.import.lineEnd + .1) / .1, 0, 1);
+      const t = Math.clamp((now - this.import.lineEnd + .1) / .1, 0, 1);
       const t2 = t * t, t3 = t2 * t;
       alpha *= Math.clamp(2 * t3 - 3 * t2 + 1 + (t3 - 2 * t2 + t) * -.9501662254333496 + (t3 - t2) * -.8831168413162231, 0, 1);
     }
     if (skin.sprites.exists(id)) drawClippedRibbon(id, layout, [this.z], alpha);
   }
-  spawnOrder(): number { return 1000 + this.import.spawn; }
-  shouldSpawn() { return time.now >= this.import.spawn; }
-  updateSequential() { if (time.now >= this.import.bTime) this.despawn = true; }
+  spawnOrder(): number { return 1000 + this.import.spawn / options.speed; }
+  shouldSpawn() { return time.now >= this.import.spawn / options.speed; }
+  updateSequential() { if (time.now * options.speed >= this.import.bTime) this.despawn = true; }
   get visual(): number {
     if (this.import.guide) return 0;
     if (archetypes.NormalSlideStartNote.sharedMemory.get(this.import.start).lastActiveTime === time.now) return 2;
-    return time.now >= this.import.lineStart + archetypes.NormalSlideStartNote.windows.good.max + input.offset ? 1 : 0;
+    return time.now >= this.import.lineStart / options.speed + archetypes.NormalSlideStartNote.windows.good.max + input.offset ? 1 : 0;
   }
 }

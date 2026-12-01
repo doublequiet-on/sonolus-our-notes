@@ -2,7 +2,7 @@ import { FlickDirection } from "../../../../shared/src/engine/data/FlickDirectio
 import { ourNotesInputRules } from "../../../../shared/src/engine/data/ourNotesInputRules.js";
 import { options } from "../configuration/options.js";
 import { disallowEmpty } from "./archetypes/InputManager.js";
-import { inputEventMs, inputFrameMs, isWithinSourceWindow, usesSourceTiming } from "./inputClock.js";
+import { inputEventMs, inputFrameMs, isWithinInputEventWindow, usesSourceTiming } from "./inputClock.js";
 
 // Sonolus velocity.r measures half PlayArea heights per second. Calibrate the
 // formal physical rule against an explicit reference height; the client does
@@ -66,7 +66,7 @@ export function scanFlickLatch(
   l: number,
   r: number,
   direction: FlickDirection,
-  sourceTargetMs: number,
+  inputTargetMs: number,
   window: Range,
 ): FlickLatch {
   clearConsumedFlicksFromPreviousFrame();
@@ -75,7 +75,7 @@ export function scanFlickLatch(
   let latchedTouchId = 0 as unknown as TouchId;
   for (const touch of touches) {
     if (!isFlickTouch(touch)) continue;
-    if (usesSourceTiming() && !isWithinSourceWindow(inputEventMs(touch.time), sourceTargetMs, window)) continue;
+    if (usesSourceTiming() && !isWithinInputEventWindow(inputEventMs(touch.time), inputTargetMs, window)) continue;
     if (options.matchFlickDirection && !isMatchingFlickTouch(touch, direction)) continue;
     if (touch.lastPosition.x < l || touch.lastPosition.x > r) continue;
 
@@ -105,15 +105,15 @@ export function isFlickLatchReady(
   latchedTime: number,
   targetTime: number,
   latchedTouchId: TouchId,
-  sourceTargetMs: number,
+  inputTargetMs: number,
   window: Range,
 ): boolean {
   if (latchedTime === -9999) return false;
   if (usesSourceTiming()) {
     const frameMs = inputFrameMs();
-    if (!isWithinSourceWindow(frameMs, sourceTargetMs, window)) return false;
-    if (!isWithinSourceWindow(inputEventMs(latchedTime), sourceTargetMs, window)) return false;
-    if (frameMs >= sourceTargetMs) return true;
+    if (!isWithinInputEventWindow(frameMs, inputTargetMs, window)) return false;
+    if (!isWithinInputEventWindow(inputEventMs(latchedTime), inputTargetMs, window)) return false;
+    if (frameMs >= inputTargetMs) return true;
   } else if (time.now >= targetTime + input.offset) return true;
   for (const touch of touches) if (touch.id === latchedTouchId && touch.ended) return true;
   return false;

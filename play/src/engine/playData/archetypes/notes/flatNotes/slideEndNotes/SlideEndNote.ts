@@ -19,7 +19,7 @@ export abstract class SlideEndNote extends FlatNote {
       this.hitbox,
       this.activeFullHitbox,
       this.startSharedMemory.lastActiveTime === time.now ? this.targetTime : 99999,
-      this.import.originalTimeMs,
+      this.inputTargetMs,
       this.activeInputWindow,
     );
   }

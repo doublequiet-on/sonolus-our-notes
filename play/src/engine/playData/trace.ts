@@ -7,7 +7,7 @@ export const getTraceHit = (
   fullHitbox: Rect,
   inputTime: Range,
   targetTime: number,
-  sourceTargetMs: number,
+  inputTargetMs: number,
   window: Range,
 ) => {
   const inside = fullHitbox.contains(touch.position);
@@ -18,12 +18,12 @@ export const getTraceHit = (
 
   if (exited) {
     const eventTime = touch.ended ? touch.time : time.now - input.offset;
-    if (containsInputEvent(eventTime, inputTime, sourceTargetMs, window)) hitTime = eventTime;
+    if (containsInputEvent(eventTime, inputTime, inputTargetMs, window)) hitTime = eventTime;
   } else if (
     !touch.ended &&
     inside &&
-    hasInputTargetArrived(targetTime, sourceTargetMs) &&
-    !hasInputWindowEnded(inputTime, sourceTargetMs, window)
+    hasInputTargetArrived(targetTime, inputTargetMs) &&
+    !hasInputWindowEnded(inputTime, inputTargetMs, window)
   ) {
     hitTime = targetTime;
     atTarget = true;

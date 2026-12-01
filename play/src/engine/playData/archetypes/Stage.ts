@@ -46,7 +46,7 @@ import {
 import { luckGaugeLimit, luckMemory } from "../../../../../shared/src/engine/data/gekisouLuck.js";
 import { drawAssistHud, drawGekisouHud, gekisouHudVisible } from "../../../../../shared/src/engine/data/soloModeHud.js";
 import { scaledScreen } from "../scaledScreen.js";
-import { inputFrameMs } from "../inputClock.js";
+import { chartInputFrameMs } from "../inputClock.js";
 import { archetypes } from "./index.js";
 import { sortHeldIntervals } from "../../../../../shared/src/engine/data/sortHeldIntervals.js";
 
@@ -111,7 +111,7 @@ export class Stage extends Archetype {
       settleSoloJudgments();
       finishAssistFrame();
       if (options.gekisouMode) {
-        const now = inputFrameMs();
+        const now = chartInputFrameMs();
         updateSoloLuck(now);
         this.updateGekisouStage(now);
       }
@@ -158,7 +158,7 @@ export class Stage extends Archetype {
   }
 
   drawModeHud() {
-    const now = inputFrameMs();
+    const now = chartInputFrameMs();
     if (options.assistMode)
       drawAssistHud(skin.sprites, assistLevel(), scaledScreen.r, scaledScreen.b, scaledScreen.wToH);
 
@@ -264,7 +264,7 @@ export class Stage extends Archetype {
     const ref = chartExtent.barScrollRef;
     const clock = archetypes.ScrollClock.sharedMemory.get(ref);
     const now = ref > 0 ? clock.current : time.scaled;
-    const timeline = ref > 0 ? time.now : now;
+    const timeline = ref > 0 ? time.now * options.speed : now;
 
     for (let i = 0; i < 64; i++) {
       if (this.barCursor < 4) break;
@@ -302,7 +302,7 @@ export class Stage extends Archetype {
 
   barTimelineTime(beat: number, ref: number) {
     const raw = bpmChanges.at(beat).time;
-    return ref > 0 ? raw : timeScaleChanges.at(raw).scaledTime;
+    return ref > 0 ? raw * options.speed : timeScaleChanges.at(raw).scaledTime;
   }
 
   drawLaneDetails() {

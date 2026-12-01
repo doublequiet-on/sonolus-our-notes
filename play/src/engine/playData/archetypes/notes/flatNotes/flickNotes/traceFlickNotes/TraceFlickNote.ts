@@ -36,7 +36,7 @@ export abstract class TraceFlickNote extends FlickNote {
         hitbox.l,
         hitbox.r,
         this.flickImport.direction,
-        this.import.originalTimeMs,
+        this.inputTargetMs,
         this.activeInputWindow,
       );
       if (latched.time !== -9999) {
@@ -48,7 +48,7 @@ export abstract class TraceFlickNote extends FlickNote {
           this.flickLatchedTime,
           this.targetTime,
           this.flickLatchedTouchId,
-          this.import.originalTimeMs,
+          this.inputTargetMs,
           this.activeInputWindow,
         )
       ) {
@@ -70,7 +70,7 @@ export abstract class TraceFlickNote extends FlickNote {
         this.flickLatchedTime,
         this.targetTime,
         this.flickLatchedTouchId,
-        this.import.originalTimeMs,
+        this.inputTargetMs,
         this.activeInputWindow,
       )
     ) {

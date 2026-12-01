@@ -51,7 +51,7 @@ export abstract class SlideTickNote extends InputNote {
         this.activeFullHitbox,
         this.inputTime,
         this.targetTime,
-        this.import.originalTimeMs,
+        this.inputTargetMs,
         this.activeInputWindow,
       );
       if (hit.time === -9999) continue;

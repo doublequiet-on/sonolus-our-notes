@@ -19,7 +19,7 @@ export const claimStart = (
   time: number,
   hitbox: Rect,
   fullHitbox: Rect,
-  sourceTargetMs: number,
+  inputTargetMs: number,
   window: Range,
 ) => {
   if (!usesSourceTiming()) {
@@ -37,9 +37,9 @@ export const claimStart = (
       const eventMs = inputEventMs(touch.startTime);
       return eventMs >= inputMinMs && eventMs <= inputMaxMs;
     },
-    sourceTargetMs + Math.round(window.min * 1000),
-    sourceTargetMs + Math.round(window.max * 1000),
-    sourceTargetMs,
+    inputTargetMs + Math.round(window.min * 1000),
+    inputTargetMs + Math.round(window.max * 1000),
+    inputTargetMs,
     0,
   );
 };
@@ -56,7 +56,7 @@ export const claimEnd = (
   hitbox: Rect,
   fullHitbox: Rect,
   lockoutTime: number,
-  sourceTargetMs: number,
+  inputTargetMs: number,
   window: Range,
 ) => {
   if (!usesSourceTiming()) {
@@ -86,9 +86,9 @@ export const claimEnd = (
       }
       return inputFrameMs() >= targetMs && isMaintained(touch);
     },
-    sourceTargetMs + Math.round(window.min * 1000),
-    sourceTargetMs + Math.round(window.max * 1000),
-    sourceTargetMs,
+    inputTargetMs + Math.round(window.min * 1000),
+    inputTargetMs + Math.round(window.max * 1000),
+    inputTargetMs,
     lockoutTime,
   );
 };

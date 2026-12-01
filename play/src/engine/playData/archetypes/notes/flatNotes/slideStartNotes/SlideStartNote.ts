@@ -13,7 +13,7 @@ export abstract class SlideStartNote extends FlatNote {
       this.targetTime,
       this.hitbox,
       this.activeFullHitbox,
-      this.import.originalTimeMs,
+      this.inputTargetMs,
       this.activeInputWindow,
     );
   }

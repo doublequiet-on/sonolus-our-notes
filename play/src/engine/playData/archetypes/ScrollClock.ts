@@ -1,4 +1,5 @@
 import { scrollClockSchema } from "../../../../../shared/src/engine/data/scroll.js";
+import { options } from "../../configuration/options.js";
 import { archetypes } from "./index.js";
 export class ScrollClock extends Archetype {
   import = this.defineImport(scrollClockSchema);
@@ -11,16 +12,17 @@ export class ScrollClock extends Archetype {
     this.previousTime = -999999999;
   }
   updateSequential() {
-    let cursor = time.now < this.previousTime ? this.info.index : this.sharedMemory.segment;
+    const now = time.now * options.speed;
+    let cursor = now < this.previousTime ? this.info.index : this.sharedMemory.segment;
     while (archetypes.ScrollClock.import.get(cursor).next > 0) {
       const next = archetypes.ScrollClock.import.get(cursor).next;
-      if (archetypes.ScrollClock.import.get(next).at > time.now) break;
+      if (archetypes.ScrollClock.import.get(next).at > now) break;
       cursor = next;
     }
     this.sharedMemory.segment = cursor;
-    this.previousTime = time.now;
+    this.previousTime = now;
     const segment = archetypes.ScrollClock.import.get(cursor);
-    this.sharedMemory.current = time.now < segment.at ? time.now : segment.value + (time.now - segment.at) * segment.scale;
+    this.sharedMemory.current = now < segment.at ? now : segment.value + (now - segment.at) * segment.scale;
   }
   spawnOrder(): number {
     // Continuations are read through their references. Keep them behind all playable entities.

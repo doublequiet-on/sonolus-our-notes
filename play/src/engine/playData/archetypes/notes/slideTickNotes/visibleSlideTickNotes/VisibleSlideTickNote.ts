@@ -51,7 +51,7 @@ export abstract class VisibleSlideTickNote extends SlideTickNote {
 
     this.visualTime.copyFrom(Range.l.mul(this.scrollDuration).add(this.scrollTarget));
 
-    this.spawnTime = this.import.scrollRef > 0 ? Math.min(this.import.scrollSpawn, this.inputTime.min) : Math.min(this.visualTime.min, timeScaleChanges.at(this.inputTime.min).scaledTime);
+    this.spawnTime = this.import.scrollRef > 0 ? Math.min(this.import.scrollSpawn / options.speed, this.inputTime.min) : Math.min(this.visualTime.min, timeScaleChanges.at(this.inputTime.min).scaledTime);
 
     if (this.shouldScheduleSFX) this.scheduleSFX();
   }

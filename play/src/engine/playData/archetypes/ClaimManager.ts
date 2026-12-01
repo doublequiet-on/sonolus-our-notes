@@ -7,7 +7,7 @@ export class ClaimManager {
       fullHitbox: Rect,
       inputMinMs: Number,
       inputMaxMs: Number,
-      sourceTargetMs: Number,
+      inputTargetMs: Number,
       lockoutTime: Number,
     }),
   );
@@ -21,12 +21,12 @@ export class ClaimManager {
       touch: Touch,
       inputMinMs: number,
       inputMaxMs: number,
-      sourceTargetMs: number,
+      inputTargetMs: number,
       lockoutTime: number,
     ) => boolean,
     inputMinMs: number,
     inputMaxMs: number,
-    sourceTargetMs: number,
+    inputTargetMs: number,
     lockoutTime: number,
   ) {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
@@ -38,7 +38,7 @@ export class ClaimManager {
         checkTouch,
         inputMinMs,
         inputMaxMs,
-        sourceTargetMs,
+        inputTargetMs,
         lockoutTime,
       );
       if (touchIndex === -1) return;
@@ -52,7 +52,7 @@ export class ClaimManager {
           fullHitbox,
           inputMinMs,
           inputMaxMs,
-          sourceTargetMs,
+          inputTargetMs,
           lockoutTime,
         });
         return;
@@ -67,7 +67,7 @@ export class ClaimManager {
         fullHitbox,
         inputMinMs,
         inputMaxMs,
-        sourceTargetMs,
+        inputTargetMs,
         lockoutTime,
       });
 
@@ -78,7 +78,7 @@ export class ClaimManager {
       // Re-admit the displaced entity against its own event window.
       inputMinMs = replaced.inputMinMs;
       inputMaxMs = replaced.inputMaxMs;
-      sourceTargetMs = replaced.sourceTargetMs;
+      inputTargetMs = replaced.inputTargetMs;
       lockoutTime = replaced.lockoutTime;
     }
   }
@@ -103,12 +103,12 @@ export class ClaimManager {
       touch: Touch,
       inputMinMs: number,
       inputMaxMs: number,
-      sourceTargetMs: number,
+      inputTargetMs: number,
       lockoutTime: number,
     ) => boolean,
     inputMinMs: number,
     inputMaxMs: number,
-    sourceTargetMs: number,
+    inputTargetMs: number,
     lockoutTime: number,
   ) {
     const x = (hitbox.l + hitbox.r) / 2;
@@ -117,7 +117,7 @@ export class ClaimManager {
     let minDist = 0;
 
     for (const touch of touches) {
-      if (!checkTouch(touch, inputMinMs, inputMaxMs, sourceTargetMs, lockoutTime)) continue;
+      if (!checkTouch(touch, inputMinMs, inputMaxMs, inputTargetMs, lockoutTime)) continue;
       if (!fullHitbox.contains(touch.position)) continue;
 
       const dist = Math.abs(touch.position.x - x);

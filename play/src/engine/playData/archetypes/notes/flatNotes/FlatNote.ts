@@ -34,7 +34,7 @@ import {
 } from "../../../particle.js";
 import { drawClipped, getZ, layer, skin } from "../../../skin.js";
 import { InputNote } from "../InputNote.js";
-import { inputFrameMs, judgeTiming } from "../../../inputClock.js";
+import { chartInputFrameMs, judgeTiming } from "../../../inputClock.js";
 import { canJudgeJust } from "../../../../../../../shared/src/engine/data/soloMode.js";
 import { isGekisouJust, usesSoloMode } from "../../../soloMode.js";
 
@@ -109,7 +109,7 @@ export abstract class FlatNote extends InputNote {
 
     this.inputTime.copyFrom(this.widestInputWindow.add(this.inputTargetTime).add(input.offset));
 
-    this.spawnTime = this.import.scrollRef > 0 ? Math.min(this.import.scrollSpawn, this.inputTime.min) : Math.min(this.visualTime.min, timeScaleChanges.at(this.inputTime.min).scaledTime);
+    this.spawnTime = this.import.scrollRef > 0 ? Math.min(this.import.scrollSpawn / options.speed, this.inputTime.min) : Math.min(this.visualTime.min, timeScaleChanges.at(this.inputTime.min).scaledTime);
 
     if (this.shouldScheduleSFX) this.scheduleSFX();
   }
@@ -380,7 +380,7 @@ export abstract class FlatNote extends InputNote {
     const raw = judgeTiming(this.windows, accuracy);
     let judgment = options.assistMode ? Math.max(raw, judgeTiming(this.activeWindows, accuracy)) : raw;
     if (options.gekisouMode && Math.abs(accuracy.milliseconds) <= 2 &&
-        canJudgeJust(this.import.judgementType) && isGekisouJust(this.import.originalTimeMs, inputFrameMs()))
+        canJudgeJust(this.import.judgementType) && isGekisouJust(this.import.originalTimeMs, chartInputFrameMs()))
       judgment = 6;
     this.nativeJudgment = judgment;
     if (judgment >= 2) this.requestHitHaptic();

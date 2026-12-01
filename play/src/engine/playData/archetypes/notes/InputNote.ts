@@ -89,27 +89,31 @@ export abstract class InputNote extends Note {
     return assistInputWindow(this.import.judgementType, level, this.windows.input);
   }
 
+  get inputTargetMs() {
+    return options.speed === 1 ? this.import.originalTimeMs : Math.floor(this.import.originalTimeMs / options.speed);
+  }
+
   get inputTargetTime() {
-    return usesSourceTiming() ? this.import.originalTimeMs / 1000 : this.targetTime;
+    return usesSourceTiming() ? this.inputTargetMs / 1000 : this.targetTime;
   }
 
   get canReceiveInput() {
-    return canReceiveInput(this.inputTime, this.import.originalTimeMs, this.activeInputWindow);
+    return canReceiveInput(this.inputTime, this.inputTargetMs, this.activeInputWindow);
   }
 
   get isWithinInputWindow() {
-    return isWithinInputWindow(this.inputTime, this.import.originalTimeMs, this.activeInputWindow);
+    return isWithinInputWindow(this.inputTime, this.inputTargetMs, this.activeInputWindow);
   }
 
   get hasInputWindowEnded() {
-    return hasInputWindowEnded(this.inputTime, this.import.originalTimeMs, this.activeInputWindow);
+    return hasInputWindowEnded(this.inputTime, this.inputTargetMs, this.activeInputWindow);
   }
 
   get hasInputTargetArrived() {
-    return hasInputTargetArrived(this.targetTime, this.import.originalTimeMs);
+    return hasInputTargetArrived(this.targetTime, this.inputTargetMs);
   }
 
   inputAccuracy(hitTime: number, atTarget: boolean) {
-    return getInputAccuracy(hitTime, this.targetTime, this.import.originalTimeMs, atTarget);
+    return getInputAccuracy(hitTime, this.targetTime, this.inputTargetMs, atTarget);
   }
 }

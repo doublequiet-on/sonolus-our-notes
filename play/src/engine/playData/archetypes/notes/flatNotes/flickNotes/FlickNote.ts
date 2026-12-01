@@ -119,7 +119,7 @@ export abstract class FlickNote extends FlatNote {
       const hitbox = this.activeFullHitbox;
       const window = this.activeInputWindow;
       for (const touch of touches) {
-        const hit = getTraceHit(touch, hitbox, this.inputTime, this.targetTime, this.import.originalTimeMs, window);
+        const hit = getTraceHit(touch, hitbox, this.inputTime, this.targetTime, this.inputTargetMs, window);
         if (hit.time === -9999) continue;
         disallowEmpty(touch);
         hitTime = hit.time;

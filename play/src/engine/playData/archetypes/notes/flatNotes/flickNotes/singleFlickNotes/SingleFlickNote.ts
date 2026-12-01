@@ -36,7 +36,7 @@ export abstract class SingleFlickNote extends FlickNote {
         hitbox.l,
         hitbox.r,
         this.flickImport.direction,
-        this.import.originalTimeMs,
+        this.inputTargetMs,
         this.activeInputWindow,
       );
       if (latched.time !== -9999) {
@@ -48,7 +48,7 @@ export abstract class SingleFlickNote extends FlickNote {
           this.flickLatchedTime,
           this.targetTime,
           this.flickLatchedTouchId,
-          this.import.originalTimeMs,
+          this.inputTargetMs,
           this.activeInputWindow,
         )
       ) {
@@ -69,7 +69,7 @@ export abstract class SingleFlickNote extends FlickNote {
         this.targetTime,
         new Rect(this.hitbox),
         this.activeFullHitbox,
-        this.import.originalTimeMs,
+        this.inputTargetMs,
         this.activeInputWindow,
       );
     }
@@ -82,7 +82,7 @@ export abstract class SingleFlickNote extends FlickNote {
         this.flickLatchedTime,
         this.targetTime,
         this.flickLatchedTouchId,
-        this.import.originalTimeMs,
+        this.inputTargetMs,
         this.activeInputWindow,
       )
     ) {
