@@ -379,9 +379,14 @@ export abstract class FlatNote extends InputNote {
 
     const raw = judgeTiming(this.windows, accuracy);
     let judgment = options.assistMode ? Math.max(raw, judgeTiming(this.activeWindows, accuracy)) : raw;
-    if (options.gekisouMode && Math.abs(accuracy.milliseconds) <= 2 &&
-        canJudgeJust(this.import.judgementType) && isGekisouJust(this.import.originalTimeMs, chartInputFrameMs()))
-      judgment = 6;
+    if (options.gekisouMode && Math.abs(accuracy.milliseconds) <= 2 && canJudgeJust(this.import.judgementType)) {
+      const noteMs = this.import.originalTimeMs;
+      const speed = options.speed;
+      let eventMs = noteMs;
+      if (speed === 1) eventMs = chartInputFrameMs();
+      else if (!atTarget) eventMs = Math.round(hitTime * speed * 1000);
+      if (isGekisouJust(noteMs, eventMs)) judgment = 6;
+    }
     this.nativeJudgment = judgment;
     if (judgment >= 2) this.requestHitHaptic();
     this.originalExport("judgment", judgment);

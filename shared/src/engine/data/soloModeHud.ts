@@ -1,6 +1,7 @@
 import { GEKISOU_COUNTDOWN_ROM, GEKISOU_MISSION_HUD_ROM as missionRom, GEKISOU_STAGE_ROM } from "./gekisouStageRomAbi.js";
 import { getNativeLaneUnitWidth, horizonY, judgmentY } from "./lane.js";
 import { nativeAssist } from "./assist.js";
+import { gekisouLateInputMs } from "./soloMode.js";
 import type { soloHudSpriteNames } from "./soloModeHudSprites.js";
 import { perspectiveLayout } from "./utils.js";
 
@@ -9,11 +10,11 @@ type Sprites = Record<keyof typeof soloHudSpriteNames, SkinSprite>;
 const layer = 1000;
 const originY = -horizonY / (judgmentY - horizonY);
 
-// LiveStateProperty waits for late input for 251 ms, then delays completion by 500 ms.
-export const gekisouSettleMs = 751;
+const gekisouFadeMs = 500;
+export const gekisouSettleMs = gekisouLateInputMs + gekisouFadeMs;
 
-export function gekisouHudVisible(now: number, mission: number, start: number, end: number) {
-  return mission > 0 && mission <= GEKISOU_COUNTDOWN_ROM.missionCount && end > start && now >= start - GEKISOU_COUNTDOWN_ROM.leadMs && now < end + gekisouSettleMs;
+export function gekisouHudVisible(now: number, mission: number, start: number, end: number, sinceEnd = now - end) {
+  return mission > 0 && mission <= GEKISOU_COUNTDOWN_ROM.missionCount && end > start && now >= start - GEKISOU_COUNTDOWN_ROM.leadMs && sinceEnd < gekisouSettleMs;
 }
 
 const smooth = (t: number) => {
@@ -162,7 +163,7 @@ export function drawGekisouHud(sprites: Sprites, values: GekisouHudState) {
   const world = header + 1 + GEKISOU_COUNTDOWN_ROM.missionCount * GEKISOU_COUNTDOWN_ROM.slotCount *
     GEKISOU_COUNTDOWN_ROM.slotStride * Math.round(GEKISOU_COUNTDOWN_ROM.durationMs * missionRom.fps / 1000);
   if (read(world) !== missionRom.magic) return;
-  const alpha = 1 - smooth((sinceEnd - 251) / 500);
+  const alpha = 1 - smooth((sinceEnd - gekisouLateInputMs) / gekisouFadeMs);
   if (mission === 2) {
     drawLuck(sprites, world, values, alpha);
     return;

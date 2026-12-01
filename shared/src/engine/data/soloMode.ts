@@ -17,5 +17,8 @@ export const soloModeReplay = {
   luckDraw: -10120,
 };
 
+// LiveStateProperty waits for the longest input window before completing a mission.
+export const gekisouLateInputMs = 251;
+
 export const canJudgeJust = (type: number) =>
   type === 1 || type === 2 || type === 5 || type === 10 || type === 12 || type === 15;

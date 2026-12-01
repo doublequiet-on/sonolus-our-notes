@@ -1,7 +1,8 @@
-import { soloModeReplay } from "../../../../shared/src/engine/data/soloMode.js";
+import { gekisouLateInputMs, soloModeReplay } from "../../../../shared/src/engine/data/soloMode.js";
 import { options } from "../configuration/options.js";
 import { getAssistState, recordAssistJudgment } from "./assist.js";
 import { archetypes } from "./archetypes/index.js";
+import { inputFrameMs } from "./inputClock.js";
 import { consumeLuckDraw, recordLuckNote } from "../../../../shared/src/engine/data/gekisouLuck.js";
 
 export function readGekisouRange(index: number) {
@@ -19,6 +20,11 @@ export const getGekisouProgress = (index: number) => archetypes.Initialization.s
 export const getLuckState = (index: number) => archetypes.Stage.sharedMemory.get(1).luck.get(index);
 
 export const usesSoloMode = () => options.assistMode || options.gekisouMode;
+
+export function gekisouPlaybackSinceEndMs(chartEndMs: number) {
+  const endMs = options.speed === 1 ? chartEndMs : Math.floor(chartEndMs / options.speed);
+  return inputFrameMs() - endMs;
+}
 
 export function gekisouRangeAt(timeMs: number) {
   if (!options.gekisouMode) return -1;
@@ -80,7 +86,8 @@ export function settleSoloJudgments() {
 export function updateSoloLuck(nowMs: number) {
   for (let index = 0; index < 3; index++) {
     const range = readGekisouRange(index);
-    if (range.mission !== 2 || range.end <= range.start || nowMs < range.start || nowMs > range.end + 251) continue;
+    if (range.mission !== 2 || range.end <= range.start || nowMs < range.start ||
+        gekisouPlaybackSinceEndMs(range.end) > gekisouLateInputMs) continue;
     const state = getLuckState(index);
     if (state.lots === 0) continue;
     consumeLuckDraw(state, time.now, state.nextDraw === 0 ? Math.random() : 0, Math.random());

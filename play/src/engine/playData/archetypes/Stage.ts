@@ -36,6 +36,7 @@ import { layer, skin } from "../skin.js";
 import { canEmpty } from "./InputManager.js";
 import { assistLevel, finishAssistFrame } from "../assist.js";
 import {
+  gekisouPlaybackSinceEndMs,
   getGekisouProgress,
   getLuckState,
   settleSoloJudgments,
@@ -166,13 +167,14 @@ export class Stage extends Archetype {
     for (let i = 0; i < 3; i++) {
       const range = readGekisouRange(i);
       const mission = range.mission;
-      if (!gekisouHudVisible(now, mission, range.start, range.end)) continue;
+      const sinceEnd = gekisouPlaybackSinceEndMs(range.end);
+      if (!gekisouHudVisible(now, mission, range.start, range.end, sinceEnd)) continue;
       const progress = getGekisouProgress(i);
       const luck = getLuckState(i);
       drawGekisouHud(skin.sprites, {
         mission,
         sinceStart: now - range.start,
-        sinceEnd: now - range.end,
+        sinceEnd,
         value: mission === 1 ? progress.combo : progress.just,
         luckGauge: luck.gauge / luckGaugeLimit(luck.rushCombo),
         luckRush: luck.rushCombo,
