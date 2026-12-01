@@ -384,7 +384,10 @@ export abstract class FlatNote extends InputNote {
       const speed = options.speed;
       let eventMs = noteMs;
       if (speed === 1) eventMs = chartInputFrameMs();
-      else if (!atTarget) eventMs = Math.round(hitTime * speed * 1000);
+      else if (!atTarget) {
+        // Normalize floating-point noise without snapping a touch across a mission boundary.
+        eventMs = Math.round(hitTime * speed * 1_000_000_000) / 1_000_000;
+      }
       if (isGekisouJust(noteMs, eventMs)) judgment = 6;
     }
     this.nativeJudgment = judgment;
